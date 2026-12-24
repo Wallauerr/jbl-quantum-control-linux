@@ -1,0 +1,26 @@
+appId: br.com.wallauer.quantum-control
+productName: Quantum Control
+directories:
+  output: release
+files:
+  - out/**
+  - package.json
+extraResources:
+  - from: resources/icon.png
+    to: icon.png
+  - from: resources/tray.png
+    to: tray.png
+asar: true
+asarUnpack:
+  - "**/*.node"
+npmRebuild: false
+linux:
+  target:
+    - AppImage
+  category: AudioVideo
+  maintainer: Wallauer
+  synopsis: Controle para headsets JBL Quantum
+  icon: resources/icon.png
+  executableName: quantum-control
+  syncDesktopName: true
+  artifactName: Quantum-Control-${version}.${ext}
