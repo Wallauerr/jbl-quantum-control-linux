@@ -16,20 +16,53 @@ App desktop em Electron para controlar o **JBL Quantum 610 Wireless** no Linux, 
 
 Electron 44, electron-vite, React 19, TypeScript strict, Tailwind CSS v4, shadcn/Radix, Lucide, Sonner, Zod, `node-hid`, Vitest, Biome e electron-builder.
 
-## Requisitos e permissões
+## Usar a release (Linux x64)
 
-- Linux com `hidraw`, Node 24+ e pnpm.
-- Acesso ao `/dev/hidraw` do dongle. Copie a regra udev e recarregue:
+Os binários da release não precisam de Node nem pnpm.
+
+### 1. Permissão de acesso ao dongle (uma vez)
+
+Crie a regra udev abaixo (o mesmo arquivo também está nos assets da release como `99-jbl-quantum.rules`):
 
 ```bash
-sudo cp resources/99-jbl-quantum.rules /etc/udev/rules.d/99-jbl-quantum.rules
+cat <<'EOF' | sudo tee /etc/udev/rules.d/99-jbl-quantum.rules
+KERNEL=="hidraw*", ATTRS{idVendor}=="0ecb", ATTRS{idProduct}=="205c", TAG+="uaccess"
+EOF
 sudo udevadm control --reload-rules
 sudo udevadm trigger --action=change
 ```
 
 Se necessário, desconecte e reconecte o dongle. Sem a regra o app mostra "Sem acesso" e orienta a corrigir.
 
+### 2. Escolha um pacote
+
+**tar.gz** (recomendado se o seu sistema não tiver `libfuse2`):
+
+```bash
+tar -xzf Quantum-Control-0.1.0.tar.gz
+./Quantum-Control-0.1.0/quantum-control
+```
+
+**AppImage** — requer FUSE 2 (`fuse2` no Arch/Omarchy: `sudo pacman -S fuse2`):
+
+```bash
+chmod +x Quantum-Control-0.1.0.AppImage
+./Quantum-Control-0.1.0.AppImage
+```
+
+Sem FUSE 2, rode com `APPIMAGE_EXTRACT_AND_RUN=1 ./Quantum-Control-0.1.0.AppImage` ou use o `tar.gz`.
+
+### 3. Checksums
+
+Baixe o `SHA256SUMS` junto dos artefatos e valide:
+
+```bash
+sha256sum -c SHA256SUMS
+```
+
 ## Desenvolvimento
+
+Requisitos: Linux com `hidraw`, Node 24+ e pnpm.
 
 ```bash
 pnpm install
@@ -39,7 +72,7 @@ pnpm test                   # Vitest (protocolo, presets, settings, serviço)
 pnpm check:ci               # Biome + typecheck
 pnpm build                  # build de produção em out/
 pnpm start                  # preview do build
-pnpm dist:linux             # AppImage em release/
+pnpm dist:linux             # gera AppImage e tar.gz em release/
 ```
 
 O build de produção usa `out/main/index.js` e `out/preload/index.js`; o renderer é carregado de `out/renderer/index.html`.
