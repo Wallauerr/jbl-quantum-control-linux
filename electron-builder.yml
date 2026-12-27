@@ -17,6 +17,7 @@ npmRebuild: false
 linux:
   target:
     - AppImage
+    - tar.gz
   category: AudioVideo
   maintainer: Wallauer
   synopsis: Controle para headsets JBL Quantum
