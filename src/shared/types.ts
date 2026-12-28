@@ -76,6 +76,7 @@ export type Locale = 'pt-BR' | 'en-US'
 export interface AppSettingsView {
   locale: Locale
   lighting: LightingConfig | null
+  eq: import('./eq.ts').EqConfig
 }
 
 export interface WindowBounds {
