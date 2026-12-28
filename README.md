@@ -40,18 +40,18 @@ Se necessário, desconecte e reconecte o dongle. Sem a regra o app mostra "Sem a
 **tar.gz** (recomendado se o seu sistema não tiver `libfuse2`):
 
 ```bash
-tar -xzf Quantum-Control-0.1.0.tar.gz
-./Quantum-Control-0.1.0/quantum-control
+tar -xzf Quantum-Control-0.2.0.tar.gz
+./Quantum-Control-0.2.0/quantum-control
 ```
 
 **AppImage** — requer FUSE 2 (`fuse2` no Arch/Omarchy: `sudo pacman -S fuse2`):
 
 ```bash
-chmod +x Quantum-Control-0.1.0.AppImage
-./Quantum-Control-0.1.0.AppImage
+chmod +x Quantum-Control-0.2.0.AppImage
+./Quantum-Control-0.2.0.AppImage
 ```
 
-Sem FUSE 2, rode com `APPIMAGE_EXTRACT_AND_RUN=1 ./Quantum-Control-0.1.0.AppImage` ou use o `tar.gz`.
+Sem FUSE 2, rode com `APPIMAGE_EXTRACT_AND_RUN=1 ./Quantum-Control-0.2.0.AppImage` ou use o `tar.gz`.
 
 ### 3. Checksums
 
