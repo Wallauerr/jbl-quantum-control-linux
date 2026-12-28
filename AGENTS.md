@@ -20,7 +20,10 @@ As regras universais (idioma, commits, comentários, testes e skills) estão no 
 - `src/main/hardware/protocol.ts`: report IDs, parsers e encoders do protocolo HID. Toda leitura valida o primeiro byte e o tamanho exato (o dongle responde com fallback quando o report não existe).
 - `src/main/hardware/transport.ts`: descoberta via `node-hid` (`hid.devices()`) e transporte `hidraw` sem detach de driver.
 - `src/main/hardware/service.ts`: dono único do dispositivo; polling de 1 s, estado imutável (`DeviceSnapshot`) e fila para escritas.
-- `src/main/settings.ts`: `settings.json` em `userData` (locale + última iluminação aplicada).
+- `src/main/audio/filter-config.ts`: configuração do filtro-chain do PipeWire (24 biquads `bq_raw`, alvo smart no card/perfil do headset) e props enviadas via `pw-cli set-param`.
+- `src/main/audio/equalizer.ts`: dono do processo `pipewire -c`, atualização ao vivo de perfil/correção e recuperação de erro; não toca no sink padrão.
+- `src/main/settings.ts`: `settings.json` em `userData` (locale + última iluminação aplicada + EQ).
+- `src/shared/eq.ts`: perfis de EQ, tuning JBL 610, matemática dos biquads e montagem da cadeia com headroom.
 - `src/main/tray.ts`: ícone SNI/AppIndicator e menu (status, luzes, presets, sidetone, abrir, sair).
 - `src/shared/`: tipos, registry de modelos (`models.ts`) e presets RGB (`presets.ts`), usados por main e renderer.
 - `src/renderer/src/`: `app.tsx` (layout em duas colunas), componentes de painel e `lib/i18n.tsx`.
@@ -36,4 +39,4 @@ As regras universais (idioma, commits, comentários, testes e skills) estão no 
 
 - `pnpm test` roda vitest (`tests/`), sem rede, sem hardware real e sem relógio real.
 - `pnpm check:ci` roda Biome + typecheck; antes de entregar rode também `pnpm test` e `pnpm build`.
-- Toda correção de bug vem com teste de regressão; parsers/encoders e o `HeadsetService` usam transporte falso.
+- Toda correção de bug vem com teste de regressão; parsers/encoders e o `HeadsetService` usam transporte falso. EQ é testado com matemática pura e fixtures de `pw-dump`.
