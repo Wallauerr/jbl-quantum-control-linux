@@ -94,6 +94,37 @@ const ptBR = {
   'presets.sniper': 'Sniper',
   'presets.spectrum': 'Spectrum',
   'presets.glitch': 'Glitch',
+  'tabs.eq': 'EQ',
+  'eq.enable.title': 'Equalizador',
+  'eq.enable.hint': 'EQ aplicado no PC via PipeWire, na saída do headset.',
+  'eq.status.starting': 'Iniciando filtro…',
+  'eq.status.running': 'Ativo via PipeWire',
+  'eq.profile.title': 'Perfil',
+  'eq.profile.hint': 'Curva de resposta do equalizador',
+  'eq.profile.select': 'Perfil de EQ',
+  'eq.profile.general': 'Geral',
+  'eq.profile.games': 'Jogos',
+  'eq.profile.custom': 'Personalizado (10 bandas)',
+  'eq.curve.label': 'Curva de resposta do equalizador',
+  'eq.correction.title': 'Ajuste do headset',
+  'eq.correction.hint':
+    'Curva de fábrica do Quantum 610 aplicada por baixo do perfil.',
+  'eq.correction.off': 'Desligado',
+  'eq.correction.jbl610': 'JBL 610',
+  'eq.bands.title': '10 bandas',
+  'eq.bands.hint': 'Ajuste os ganhos em dB para o perfil personalizado.',
+  'eq.bands.slider': 'Ganho em {freq}',
+  'eq.note':
+    'O EQ é processado no PC e só afeta o áudio do headset. Desative para voltar ao som direto.',
+  'eq.errors.target-missing':
+    'Não encontrei a saída do headset no PipeWire. Verifique se o dongle está conectado.',
+  'eq.errors.pipewire-unavailable':
+    'Não foi possível consultar o PipeWire (pw-dump).',
+  'eq.errors.pipewire-missing': 'O comando pipewire não foi encontrado.',
+  'eq.errors.start-timeout': 'O filtro de EQ não iniciou a tempo.',
+  'eq.errors.start-failed': 'Falha ao iniciar o filtro de EQ.',
+  'eq.errors.filter-failed': 'O filtro de EQ parou.',
+  'eq.errors.unknown': 'Falha no equalizador.',
 } as const
 
 type MessageKey = keyof typeof ptBR
@@ -191,6 +222,36 @@ const enUS: Record<MessageKey, string> = {
   'presets.sniper': 'Sniper',
   'presets.spectrum': 'Spectrum',
   'presets.glitch': 'Glitch',
+  'tabs.eq': 'EQ',
+  'eq.enable.title': 'Equalizer',
+  'eq.enable.hint':
+    'EQ applied on the PC through PipeWire on the headset output.',
+  'eq.status.starting': 'Starting filter…',
+  'eq.status.running': 'Active via PipeWire',
+  'eq.profile.title': 'Profile',
+  'eq.profile.hint': 'Equalizer response curve',
+  'eq.profile.select': 'EQ profile',
+  'eq.profile.general': 'General',
+  'eq.profile.games': 'Games',
+  'eq.profile.custom': 'Custom (10 bands)',
+  'eq.curve.label': 'Equalizer response curve',
+  'eq.correction.title': 'Headset tuning',
+  'eq.correction.hint': 'Quantum 610 factory curve applied under the profile.',
+  'eq.correction.off': 'Off',
+  'eq.correction.jbl610': 'JBL 610',
+  'eq.bands.title': '10 bands',
+  'eq.bands.hint': 'Adjust gains in dB for the custom profile.',
+  'eq.bands.slider': 'Gain at {freq}',
+  'eq.note':
+    'EQ is processed on the PC and only affects headset audio. Turn it off to return to direct sound.',
+  'eq.errors.target-missing':
+    'Could not find the headset output in PipeWire. Check that the dongle is connected.',
+  'eq.errors.pipewire-unavailable': 'Could not query PipeWire (pw-dump).',
+  'eq.errors.pipewire-missing': 'The pipewire command was not found.',
+  'eq.errors.start-timeout': 'The EQ filter did not start in time.',
+  'eq.errors.start-failed': 'Failed to start the EQ filter.',
+  'eq.errors.filter-failed': 'The EQ filter stopped.',
+  'eq.errors.unknown': 'Equalizer failed.',
 }
 
 export const LOCALES: { value: Locale; short: string; label: string }[] = [

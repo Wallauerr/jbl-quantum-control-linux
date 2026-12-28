@@ -2,12 +2,31 @@ import { mkdirSync, readFileSync, renameSync, writeFileSync } from 'node:fs'
 import { dirname } from 'node:path'
 import { z } from 'zod'
 import {
+  CUSTOM_PROFILE_ID,
+  DEFAULT_EQ_CONFIG,
+  EQ_CORRECTIONS,
+  EQ_MAX_GAIN,
+  EQ_MIN_GAIN,
+  EQ_PROFILE_FREQS,
+  type EqConfig,
+  findEqProfile,
+} from '../shared/eq.ts'
+import {
   type AppSettingsView,
   LIGHTING_EFFECTS,
   type LightingConfig,
   type Locale,
   MAX_COLOURS,
 } from '../shared/types.ts'
+
+export const eqConfigSchema = z.object({
+  enabled: z.boolean(),
+  profileId: z.string().min(1),
+  correction: z.enum(EQ_CORRECTIONS),
+  customGains: z
+    .array(z.number().min(EQ_MIN_GAIN).max(EQ_MAX_GAIN))
+    .length(EQ_PROFILE_FREQS.length),
+})
 
 export const lightingConfigSchema = z.object({
   presetId: z.string().nullable(),
@@ -23,17 +42,34 @@ export const lightingConfigSchema = z.object({
 const settingsSchema = z.object({
   locale: z.enum(['pt-BR', 'en-US']).default('pt-BR'),
   lighting: lightingConfigSchema.nullable().default(null),
+  eq: eqConfigSchema.default({
+    ...DEFAULT_EQ_CONFIG,
+    customGains: [...DEFAULT_EQ_CONFIG.customGains],
+  }),
 })
 
 const DEFAULT_SETTINGS: AppSettingsView = {
   locale: 'pt-BR',
   lighting: null,
+  eq: { ...DEFAULT_EQ_CONFIG, customGains: [...DEFAULT_EQ_CONFIG.customGains] },
 }
 
 function normalizeLighting(config: LightingConfig): LightingConfig {
   return {
     ...config,
     colours: config.colours.map(colour => colour.toLowerCase()),
+  }
+}
+
+function normalizeEq(config: EqConfig): EqConfig {
+  const known =
+    config.profileId === CUSTOM_PROFILE_ID ||
+    Boolean(findEqProfile(config.profileId))
+  return {
+    enabled: config.enabled,
+    profileId: known ? config.profileId : 'flat',
+    correction: config.correction,
+    customGains: [...config.customGains],
   }
 }
 
@@ -53,7 +89,20 @@ export class SettingsStore {
             colours: [...this.state.lighting.colours],
           }
         : null,
+      eq: {
+        ...this.state.eq,
+        customGains: [...this.state.eq.customGains],
+      },
     }
+  }
+
+  setEq(config: EqConfig): void {
+    const normalized = normalizeEq(config)
+    this.state = {
+      ...this.state,
+      eq: normalized,
+    }
+    this.save()
   }
 
   setLighting(config: LightingConfig | null): void {
@@ -76,9 +125,16 @@ export class SettingsStore {
       return {
         locale: parsed.locale,
         lighting: parsed.lighting ? normalizeLighting(parsed.lighting) : null,
+        eq: normalizeEq(parsed.eq),
       }
     } catch {
-      return { ...DEFAULT_SETTINGS }
+      return {
+        ...DEFAULT_SETTINGS,
+        eq: {
+          ...DEFAULT_SETTINGS.eq,
+          customGains: [...DEFAULT_SETTINGS.eq.customGains],
+        },
+      }
     }
   }
 

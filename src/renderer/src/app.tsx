@@ -1,20 +1,26 @@
 import { useCallback, useEffect, useState } from 'react'
+import { toast } from 'sonner'
 import { DevicePanel } from '@/components/device-panel'
+import { EqPanel } from '@/components/eq-panel'
 import { HeadsetFigure } from '@/components/headset-figure'
 import { LightsPanel } from '@/components/lights-panel'
 import { SoundPanel } from '@/components/sound-panel'
 import { StatusHeader } from '@/components/status-header'
 import { TitleBar } from '@/components/title-bar'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
+import { errorKey } from '@/lib/errors'
 import { I18nProvider, useI18n } from '@/lib/i18n'
 import { cn } from '@/lib/utils'
+import type { EqConfig, EqSnapshot } from '../../shared/eq'
 import { DEFAULT_FACTORY_CONFIG } from '../../shared/presets'
 import type { DeviceSnapshot, LightingConfig, Locale } from '../../shared/types'
 
-type TabId = 'sound' | 'lights' | 'device'
+type TabId = 'sound' | 'lights' | 'eq' | 'device'
 
 export function App() {
   const [snapshot, setSnapshot] = useState<DeviceSnapshot | null>(null)
+  const [eq, setEq] = useState<EqSnapshot | null>(null)
+  const [eqDraft, setEqDraft] = useState<EqConfig | null>(null)
   const [locale, setLocale] = useState<Locale>('pt-BR')
   const [ready, setReady] = useState(false)
   const [maximized, setMaximized] = useState(false)
@@ -27,21 +33,32 @@ export function App() {
       return
     }
     let cancelled = false
-    Promise.all([api.getState(), api.getSettings()])
-      .then(([state, settings]) => {
+    Promise.all([api.getState(), api.getSettings(), api.getEqState()])
+      .then(([state, settings, eqState]) => {
         if (cancelled) return
         setSnapshot(state)
         setLocale(settings.locale)
         setDraft(state.lighting ?? DEFAULT_FACTORY_CONFIG)
+        setEq(eqState)
+        setEqDraft(eqState.config)
       })
       .finally(() => {
         if (!cancelled) setReady(true)
       })
     const offState = api.onState(state => setSnapshot(state))
+    const offEq = api.onEqState(state => {
+      setEq(state)
+      setEqDraft(current =>
+        current && JSON.stringify(current) === JSON.stringify(state.config)
+          ? current
+          : state.config,
+      )
+    })
     const offMax = api.onMaximized(setMaximized)
     return () => {
       cancelled = true
       offState()
+      offEq()
       offMax()
     }
   }, [])
@@ -63,7 +80,7 @@ export function App() {
     )
   }
 
-  if (!snapshot || !window.api) {
+  if (!snapshot || !eq || !eqDraft || !window.api) {
     return (
       <div className="flex h-full items-center justify-center rounded-[10px] border border-border bg-background p-8 text-center text-[13px] text-muted-foreground">
         A API do Electron não está disponível.
@@ -77,6 +94,10 @@ export function App() {
         snapshot={snapshot}
         draft={draft}
         onDraftChange={setDraft}
+        eq={eq}
+        eqDraft={eqDraft}
+        onEqChange={setEq}
+        onEqDraftChange={setEqDraft}
         locale={locale}
         onLocaleChange={handleLocaleChange}
         maximized={maximized}
@@ -89,6 +110,10 @@ interface AppShellProps {
   snapshot: DeviceSnapshot
   draft: LightingConfig
   onDraftChange: (config: LightingConfig) => void
+  eq: EqSnapshot
+  eqDraft: EqConfig
+  onEqChange: (snapshot: EqSnapshot) => void
+  onEqDraftChange: (config: EqConfig) => void
   locale: Locale
   onLocaleChange: (locale: Locale) => void
   maximized: boolean
@@ -98,12 +123,28 @@ function AppShell({
   snapshot,
   draft,
   onDraftChange,
+  eq,
+  eqDraft,
+  onEqChange,
+  onEqDraftChange,
   locale,
   onLocaleChange,
   maximized,
 }: AppShellProps) {
   const { t } = useI18n()
   const [tab, setTab] = useState<TabId>('sound')
+
+  async function applyEq(next: EqConfig): Promise<void> {
+    onEqDraftChange(next)
+    if (!window.api) return
+    try {
+      const result = await window.api.setEq(next)
+      onEqChange(result)
+      onEqDraftChange(result.config)
+    } catch (error) {
+      toast.error(t(errorKey(error)))
+    }
+  }
 
   return (
     <div
@@ -127,6 +168,7 @@ function AppShell({
               <TabsList>
                 <TabsTrigger value="sound">{t('tabs.sound')}</TabsTrigger>
                 <TabsTrigger value="lights">{t('tabs.lights')}</TabsTrigger>
+                <TabsTrigger value="eq">{t('tabs.eq')}</TabsTrigger>
                 <TabsTrigger value="device">{t('tabs.device')}</TabsTrigger>
               </TabsList>
 
@@ -138,6 +180,15 @@ function AppShell({
                   snapshot={snapshot}
                   draft={draft}
                   onDraftChange={onDraftChange}
+                />
+              </TabsContent>
+              <TabsContent value="eq" className="panel-in">
+                <EqPanel
+                  device={snapshot}
+                  eq={eq}
+                  draft={eqDraft}
+                  onDraftChange={onEqDraftChange}
+                  onApply={next => void applyEq(next)}
                 />
               </TabsContent>
               <TabsContent value="device" className="panel-in">

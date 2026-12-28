@@ -2,10 +2,11 @@
 
 App desktop em Electron para controlar o **JBL Quantum 610 Wireless** no Linux, com visual minimalista em grafite e suporte a pt-BR/en-US. O protocolo HID foi mapeado a partir do próprio dispositivo; o app fala direto com o dongle via `hidraw`, sem Wine, sem Windows e sem detach de driver.
 
-## Recursos (v0.1 — Quantum 610)
+## Recursos (Quantum 610)
 
 - Bateria, estado do link, microfone (mudo/ativo) e posição do dial jogo/chat em tempo real.
 - **Sidetone** em quatro níveis (Desligado/Baixo/Médio/Alto).
+- **EQ** processado no PC via PipeWire: 19 perfis (geral e jogos), ajuste de fábrica do Quantum 610 e perfil personalizado de 10 bandas; liga/desliga sem alterar o headset.
 - **Luzes**: liga/desliga, presets (`Fábrica`, `Dystopia`, `Sniper`, `Spectrum`, `Glitch`) e editor personalizado (efeito, cores, velocidade e brilho no efeito fixo).
 - O app lembra a última iluminação aplicada por ele (o headset não informa a configuração atual de RGB).
 - **Dispositivo**: modelo, família, suporte, serial, firmware e ID USB.
@@ -18,7 +19,7 @@ Electron 44, electron-vite, React 19, TypeScript strict, Tailwind CSS v4, shadcn
 
 ## Usar a release (Linux x64)
 
-Os binários da release não precisam de Node nem pnpm.
+Os binários da release não precisam de Node nem pnpm. O EQ usa o PipeWire do sistema (`pipewire`, `pw-cli` e `pw-dump`).
 
 ### 1. Permissão de acesso ao dongle (uma vez)
 
@@ -82,21 +83,24 @@ O build de produção usa `out/main/index.js` e `out/preload/index.js`; o render
 ```
 src/
   main/
+    audio/
+      filter-config.ts  configuração do filtro EQ do PipeWire e alvo do headset
+      equalizer.ts      ciclo de vida do filtro e atualização ao vivo dos perfis
     hardware/
       protocol.ts    report IDs, parsers e encoders HID (validação de ID e tamanho)
       transport.ts   descoberta node-hid + transporte hidraw
       service.ts     dono único do dispositivo, polling e fila de escritas
-    settings.ts      settings.json em userData (locale + última iluminação)
+    settings.ts      settings.json em userData (locale + iluminação + EQ)
     tray.ts          ícone e menu da bandeja
     ipc.ts           handlers IPC validados com zod
     index.ts         janela frameless, tray, single instance, ciclo de vida
   preload/           API tipada exposta como window.api
-  shared/            tipos, registry de modelos e presets RGB
+  shared/            tipos, registry de modelos, presets RGB e EQ (perfis/biquads)
   renderer/
     index.html
     src/
       app.tsx        layout em duas colunas, abas e estado
-      components/    painéis, figura do headset, título e primitivas ui/
+      components/    painéis, figura do headset, curva de EQ, título e primitivas ui/
       lib/           i18n, utils, erros, hook de janela maximizada
       index.css      tokens do tema e animações
 tests/               suítes Vitest sem hardware real
@@ -109,5 +113,11 @@ resources/           ícones e regra udev
 - Apenas efeitos seguros no logo (`solid`, `breathing`, `wave`, `glitch`); efeitos que travam o firmware (`spin`) e comandos de firmware/reset não são expostos.
 - O `node-hid` abre somente a interface HID; o áudio (`snd-usb-audio`) e o `usbhid` continuam intactos.
 - A velocidade da animação é enviada como período (`125 - velocidade`), então valores maiores na UI rodam mais rápido.
+
+## Equalizador
+
+- O EQ roda no PipeWire como um filtro `smart` na saída do headset; o sink padrão do sistema não muda.
+- Ao desligar o EQ ou sair do app, o filtro e o processo `pipewire -c` auxiliar são encerrados e o headset volta ao som direto.
+- Perfis mudam ao vivo via `pw-cli set-param`, sem reiniciar o filtro.
 
 Projeto não oficial, sem vínculo com a JBL ou Harman. "JBL" e "Quantum" são marcas de seus respectivos donos.
