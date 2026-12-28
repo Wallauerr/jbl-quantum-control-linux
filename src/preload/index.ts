@@ -1,4 +1,5 @@
 import { contextBridge, ipcRenderer } from 'electron'
+import type { EqConfig, EqSnapshot } from '../shared/eq.ts'
 import type {
   AppSettingsView,
   DeviceSnapshot,
@@ -19,6 +20,17 @@ const api = {
     ipcRenderer.invoke('lighting:apply', config) as Promise<DeviceSnapshot>,
   setSidetone: (level: SidetoneLevel) =>
     ipcRenderer.invoke('sidetone:set', level) as Promise<DeviceSnapshot>,
+  getEqState: () => ipcRenderer.invoke('eq:get-state') as Promise<EqSnapshot>,
+  setEq: (config: EqConfig) =>
+    ipcRenderer.invoke('eq:set', config) as Promise<EqSnapshot>,
+  onEqState: (callback: (state: EqSnapshot) => void) => {
+    const listener = (_event: Electron.IpcRendererEvent, value: EqSnapshot) =>
+      callback(value)
+    ipcRenderer.on('eq:state', listener)
+    return () => {
+      ipcRenderer.off('eq:state', listener)
+    }
+  },
   getSettings: () =>
     ipcRenderer.invoke('settings:get') as Promise<AppSettingsView>,
   setLocale: (locale: Locale) =>

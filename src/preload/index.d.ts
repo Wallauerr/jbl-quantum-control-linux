@@ -1,3 +1,4 @@
+import type { EqConfig, EqSnapshot } from '../shared/eq.ts'
 import type {
   AppSettingsView,
   DeviceSnapshot,
@@ -13,6 +14,9 @@ interface Api {
   setLights: (on: boolean) => Promise<DeviceSnapshot>
   applyLighting: (config: LightingConfig) => Promise<DeviceSnapshot>
   setSidetone: (level: SidetoneLevel) => Promise<DeviceSnapshot>
+  getEqState: () => Promise<EqSnapshot>
+  setEq: (config: EqConfig) => Promise<EqSnapshot>
+  onEqState: (callback: (state: EqSnapshot) => void) => () => void
   getSettings: () => Promise<AppSettingsView>
   setLocale: (locale: Locale) => Promise<AppSettingsView>
   onState: (callback: (state: DeviceSnapshot) => void) => () => void
