@@ -4,6 +4,7 @@ import { join } from 'node:path'
 import { afterEach, describe, expect, it } from 'vitest'
 
 import { SettingsStore } from '../src/main/settings.ts'
+import { DEFAULT_EQ_CONFIG } from '../src/shared/eq.ts'
 
 const dirs: string[] = []
 
@@ -13,18 +14,27 @@ function tempFile(): string {
   return join(dir, 'settings.json')
 }
 
+const defaultEq = {
+  ...DEFAULT_EQ_CONFIG,
+  customGains: [...DEFAULT_EQ_CONFIG.customGains],
+}
+
 afterEach(() => {
   for (const dir of dirs.splice(0))
     rmSync(dir, { recursive: true, force: true })
 })
 
 describe('settings store', () => {
-  it('starts with pt-BR and no remembered lighting', () => {
+  it('starts with pt-BR, no remembered lighting and default EQ', () => {
     const store = new SettingsStore(tempFile())
-    expect(store.get()).toEqual({ locale: 'pt-BR', lighting: null })
+    expect(store.get()).toEqual({
+      locale: 'pt-BR',
+      lighting: null,
+      eq: defaultEq,
+    })
   })
 
-  it('persists locale and lighting and reloads them', () => {
+  it('persists locale, lighting and EQ and reloads them', () => {
     const file = tempFile()
     const store = new SettingsStore(file)
     store.setLocale('en-US')
@@ -35,6 +45,13 @@ describe('settings store', () => {
       brightness: 100,
       colours: ['#8000FF', '#00FFFF', '#FF0080'],
     })
+    const eq = {
+      enabled: true,
+      profileId: 'custom',
+      correction: 'jbl610' as const,
+      customGains: [1, 0, -2, 0, 0, 0, 0, 0, 0, 2],
+    }
+    store.setEq(eq)
     const reloaded = new SettingsStore(file)
     expect(reloaded.get()).toEqual({
       locale: 'en-US',
@@ -45,6 +62,21 @@ describe('settings store', () => {
         brightness: 100,
         colours: ['#8000ff', '#00ffff', '#ff0080'],
       },
+      eq,
+    })
+  })
+
+  it('keeps old settings files without EQ using defaults', () => {
+    const file = tempFile()
+    writeFileSync(
+      file,
+      JSON.stringify({ locale: 'pt-BR', lighting: null }),
+      'utf8',
+    )
+    expect(new SettingsStore(file).get()).toEqual({
+      locale: 'pt-BR',
+      lighting: null,
+      eq: defaultEq,
     })
   })
 
@@ -54,6 +86,7 @@ describe('settings store', () => {
     expect(new SettingsStore(file).get()).toEqual({
       locale: 'pt-BR',
       lighting: null,
+      eq: defaultEq,
     })
     writeFileSync(
       file,
@@ -66,12 +99,14 @@ describe('settings store', () => {
           brightness: 100,
           colours: ['#fff'],
         },
+        eq: { enabled: 'yes' },
       }),
       'utf8',
     )
     expect(new SettingsStore(file).get()).toEqual({
       locale: 'pt-BR',
       lighting: null,
+      eq: defaultEq,
     })
   })
 })
