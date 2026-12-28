@@ -1,5 +1,6 @@
 import { join } from 'node:path'
 import { app, BrowserWindow, ipcMain } from 'electron'
+import { EqualizerService } from './audio/equalizer.ts'
 import { HeadsetService } from './hardware/service.ts'
 import { registerIpc } from './ipc.ts'
 import { SettingsStore } from './settings.ts'
@@ -12,6 +13,7 @@ if (userDataOverride) app.setPath('userData', userDataOverride)
 
 let mainWindow: BrowserWindow | null = null
 let service: HeadsetService | null = null
+let equalizer: EqualizerService | null = null
 let trayController: TrayController | null = null
 let quitting = false
 
@@ -118,9 +120,12 @@ if (!hasSingleInstanceLock) {
     )
     const headsetService = new HeadsetService(settings)
     service = headsetService
+    const eqService = new EqualizerService(settings)
+    equalizer = eqService
 
     registerIpc({
       service: headsetService,
+      equalizer: eqService,
       settings,
       onLocaleChanged: () => trayController?.refreshLocale(),
     })
@@ -128,6 +133,12 @@ if (!hasSingleInstanceLock) {
     headsetService.subscribe(snapshot => {
       if (mainWindow && !mainWindow.isDestroyed()) {
         mainWindow.webContents.send('device:state', snapshot)
+      }
+    })
+
+    eqService.subscribe(snapshot => {
+      if (mainWindow && !mainWindow.isDestroyed()) {
+        mainWindow.webContents.send('eq:state', snapshot)
       }
     })
 
@@ -143,11 +154,13 @@ if (!hasSingleInstanceLock) {
       },
     })
     headsetService.start()
+    eqService.start()
   })
 
   app.on('before-quit', () => {
     quitting = true
     service?.stop()
+    equalizer?.stop()
     trayController?.destroy()
   })
 }
