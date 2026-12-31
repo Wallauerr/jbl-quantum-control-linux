@@ -43,6 +43,45 @@ const ptBR = {
   'sound.dial.game': 'Jogo',
   'sound.dial.chat': 'Chat',
   'sound.dial.hint': 'Posição do dial físico no earcup.',
+  'sound.spatial.title': 'Quantum Spatial',
+  'sound.spatial.hint':
+    'Som espacial 7.1 no estilo do QuantumENGINE, processado no PC via PipeWire. Enquanto ativo, vira a saída padrão.',
+  'sound.spatial.starting': 'Iniciando Quantum Spatial…',
+  'sound.spatial.running': 'Ativo (saída 7.1)',
+  'sound.spatial.room.title': 'Tamanho da sala',
+  'sound.spatial.room.small': 'Pequeno',
+  'sound.spatial.room.medium': 'Médio',
+  'sound.spatial.room.large': 'Grande',
+  'sound.spatial.room.hint':
+    'Controla a ambiência e a sensação de distância (Pequeno/Médio/Grande).',
+  'sound.spatial.head.title': 'Diâmetro da cabeça',
+  'sound.spatial.head.value': '{value} cm',
+  'sound.spatial.head.min': '15 cm',
+  'sound.spatial.head.max': '25 cm',
+  'sound.spatial.head.hint':
+    'Distância entre os ouvidos usada no atraso interaural.',
+  'sound.spatial.data.title': 'Dados do Quantum Spatial',
+  'sound.spatial.data.missing':
+    'Copie HX3DSystem.bin, HX3DSystem_small.bin e HX3DSystem_big.bin de C:\\Windows\\System32\\JBLQuantumENGINE\\apo (no Windows) para uma pasta e selecione-a aqui. O app não distribui esses arquivos.',
+  'sound.spatial.data.none':
+    'Nenhuma pasta selecionada (padrão: ~/.local/share/quantum-control/hx3d)',
+  'sound.spatial.data.choose': 'Selecionar pasta…',
+  'errors.spatial.data-missing':
+    'Os arquivos de dados do Quantum Spatial não foram encontrados na pasta selecionada.',
+  'errors.spatial.data-invalid':
+    'Os arquivos de dados do Quantum Spatial não puderam ser lidos.',
+  'errors.spatial.target-missing':
+    'Não encontrei a saída do headset no PipeWire.',
+  'errors.spatial.pipewire-unavailable':
+    'Não foi possível consultar o PipeWire (pw-dump).',
+  'errors.spatial.pipewire-missing': 'O comando pipewire não foi encontrado.',
+  'errors.spatial.start-timeout':
+    'O filtro do Quantum Spatial não iniciou a tempo.',
+  'errors.spatial.start-failed': 'Falha ao iniciar o Quantum Spatial.',
+  'errors.spatial.filter-failed': 'O filtro do Quantum Spatial parou.',
+  'errors.spatial.set-default-failed':
+    'Não foi possível mudar a saída padrão para o Quantum Spatial.',
+  'errors.spatial.unknown': 'Falha no Quantum Spatial.',
   'lights.figure.label': 'Prévia da iluminação',
   'lights.power.title': 'Luzes',
   'lights.power.hint': 'Liga ou desliga o logo iluminado.',
@@ -171,6 +210,44 @@ const enUS: Record<MessageKey, string> = {
   'sound.dial.game': 'Game',
   'sound.dial.chat': 'Chat',
   'sound.dial.hint': 'Position of the physical earcup dial.',
+  'sound.spatial.title': 'Quantum Spatial',
+  'sound.spatial.hint':
+    'QuantumENGINE-style 7.1 spatial sound processed on the PC through PipeWire. While active, it becomes the default output.',
+  'sound.spatial.starting': 'Starting Quantum Spatial…',
+  'sound.spatial.running': 'Active (7.1 output)',
+  'sound.spatial.room.title': 'Room size',
+  'sound.spatial.room.small': 'Small',
+  'sound.spatial.room.medium': 'Medium',
+  'sound.spatial.room.large': 'Large',
+  'sound.spatial.room.hint':
+    'Controls ambience and the sense of distance (Small/Medium/Large).',
+  'sound.spatial.head.title': 'Head diameter',
+  'sound.spatial.head.value': '{value} cm',
+  'sound.spatial.head.min': '15 cm',
+  'sound.spatial.head.max': '25 cm',
+  'sound.spatial.head.hint':
+    'Distance between the ears used by the interaural delay model.',
+  'sound.spatial.data.title': 'Quantum Spatial data',
+  'sound.spatial.data.missing':
+    'Copy HX3DSystem.bin, HX3DSystem_small.bin and HX3DSystem_big.bin from C:\\Windows\\System32\\JBLQuantumENGINE\\apo (on Windows) into a folder and select it here. The app does not distribute these files.',
+  'sound.spatial.data.none':
+    'No folder selected (default: ~/.local/share/quantum-control/hx3d)',
+  'sound.spatial.data.choose': 'Choose folder…',
+  'errors.spatial.data-missing':
+    'Quantum Spatial data files were not found in the selected folder.',
+  'errors.spatial.data-invalid':
+    'The Quantum Spatial data files could not be read.',
+  'errors.spatial.target-missing':
+    'Could not find the headset output in PipeWire.',
+  'errors.spatial.pipewire-unavailable': 'Could not query PipeWire (pw-dump).',
+  'errors.spatial.pipewire-missing': 'The pipewire command was not found.',
+  'errors.spatial.start-timeout':
+    'The Quantum Spatial filter did not start in time.',
+  'errors.spatial.start-failed': 'Failed to start Quantum Spatial.',
+  'errors.spatial.filter-failed': 'The Quantum Spatial filter stopped.',
+  'errors.spatial.set-default-failed':
+    'Could not switch the default output to Quantum Spatial.',
+  'errors.spatial.unknown': 'Quantum Spatial failed.',
   'lights.figure.label': 'Lighting preview',
   'lights.power.title': 'Lights',
   'lights.power.hint': 'Turns the lit logo on or off.',

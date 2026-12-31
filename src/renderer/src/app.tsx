@@ -13,6 +13,7 @@ import { I18nProvider, useI18n } from '@/lib/i18n'
 import { cn } from '@/lib/utils'
 import type { EqConfig, EqSnapshot } from '../../shared/eq'
 import { DEFAULT_FACTORY_CONFIG } from '../../shared/presets'
+import type { SpatialConfig, SpatialSnapshot } from '../../shared/spatial'
 import type { DeviceSnapshot, LightingConfig, Locale } from '../../shared/types'
 
 type TabId = 'sound' | 'lights' | 'eq' | 'device'
@@ -21,6 +22,7 @@ export function App() {
   const [snapshot, setSnapshot] = useState<DeviceSnapshot | null>(null)
   const [eq, setEq] = useState<EqSnapshot | null>(null)
   const [eqDraft, setEqDraft] = useState<EqConfig | null>(null)
+  const [spatial, setSpatial] = useState<SpatialSnapshot | null>(null)
   const [locale, setLocale] = useState<Locale>('pt-BR')
   const [ready, setReady] = useState(false)
   const [maximized, setMaximized] = useState(false)
@@ -33,14 +35,20 @@ export function App() {
       return
     }
     let cancelled = false
-    Promise.all([api.getState(), api.getSettings(), api.getEqState()])
-      .then(([state, settings, eqState]) => {
+    Promise.all([
+      api.getState(),
+      api.getSettings(),
+      api.getEqState(),
+      api.getSpatialState(),
+    ])
+      .then(([state, settings, eqState, spatialState]) => {
         if (cancelled) return
         setSnapshot(state)
         setLocale(settings.locale)
         setDraft(state.lighting ?? DEFAULT_FACTORY_CONFIG)
         setEq(eqState)
         setEqDraft(eqState.config)
+        setSpatial(spatialState)
       })
       .finally(() => {
         if (!cancelled) setReady(true)
@@ -54,11 +62,13 @@ export function App() {
           : state.config,
       )
     })
+    const offSpatial = api.onSpatialState(state => setSpatial(state))
     const offMax = api.onMaximized(setMaximized)
     return () => {
       cancelled = true
       offState()
       offEq()
+      offSpatial()
       offMax()
     }
   }, [])
@@ -80,7 +90,7 @@ export function App() {
     )
   }
 
-  if (!snapshot || !eq || !eqDraft || !window.api) {
+  if (!snapshot || !eq || !eqDraft || !spatial || !window.api) {
     return (
       <div className="flex h-full items-center justify-center rounded-[10px] border border-border bg-background p-8 text-center text-[13px] text-muted-foreground">
         A API do Electron não está disponível.
@@ -98,6 +108,8 @@ export function App() {
         eqDraft={eqDraft}
         onEqChange={setEq}
         onEqDraftChange={setEqDraft}
+        spatial={spatial}
+        onSpatialChange={setSpatial}
         locale={locale}
         onLocaleChange={handleLocaleChange}
         maximized={maximized}
@@ -114,6 +126,8 @@ interface AppShellProps {
   eqDraft: EqConfig
   onEqChange: (snapshot: EqSnapshot) => void
   onEqDraftChange: (config: EqConfig) => void
+  spatial: SpatialSnapshot
+  onSpatialChange: (snapshot: SpatialSnapshot) => void
   locale: Locale
   onLocaleChange: (locale: Locale) => void
   maximized: boolean
@@ -127,6 +141,8 @@ function AppShell({
   eqDraft,
   onEqChange,
   onEqDraftChange,
+  spatial,
+  onSpatialChange,
   locale,
   onLocaleChange,
   maximized,
@@ -141,6 +157,26 @@ function AppShell({
       const result = await window.api.setEq(next)
       onEqChange(result)
       onEqDraftChange(result.config)
+    } catch (error) {
+      toast.error(t(errorKey(error)))
+    }
+  }
+
+  async function applySpatial(patch: Partial<SpatialConfig>): Promise<void> {
+    if (!window.api) return
+    try {
+      const result = await window.api.updateSpatialConfig(patch)
+      onSpatialChange(result)
+    } catch (error) {
+      toast.error(t(errorKey(error)))
+    }
+  }
+
+  async function chooseSpatialDataDir(): Promise<void> {
+    if (!window.api) return
+    try {
+      const dir = await window.api.chooseSpatialDataDir()
+      if (dir) await applySpatial({ dataDir: dir })
     } catch (error) {
       toast.error(t(errorKey(error)))
     }
@@ -173,7 +209,16 @@ function AppShell({
               </TabsList>
 
               <TabsContent value="sound" className="panel-in">
-                <SoundPanel snapshot={snapshot} />
+                <SoundPanel
+                  snapshot={snapshot}
+                  spatial={spatial}
+                  onSpatialChange={patch => {
+                    void applySpatial(patch)
+                  }}
+                  onChooseSpatialDataDir={() => {
+                    void chooseSpatialDataDir()
+                  }}
+                />
               </TabsContent>
               <TabsContent value="lights" className="panel-in">
                 <LightsPanel
