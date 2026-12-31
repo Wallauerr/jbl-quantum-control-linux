@@ -77,6 +77,7 @@ export interface AppSettingsView {
   locale: Locale
   lighting: LightingConfig | null
   eq: import('./eq.ts').EqConfig
+  spatial: import('./spatial.ts').SpatialConfig
 }
 
 export interface WindowBounds {
