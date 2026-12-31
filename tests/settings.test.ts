@@ -5,6 +5,7 @@ import { afterEach, describe, expect, it } from 'vitest'
 
 import { SettingsStore } from '../src/main/settings.ts'
 import { DEFAULT_EQ_CONFIG } from '../src/shared/eq.ts'
+import { DEFAULT_SPATIAL_CONFIG } from '../src/shared/spatial.ts'
 
 const dirs: string[] = []
 
@@ -19,6 +20,8 @@ const defaultEq = {
   customGains: [...DEFAULT_EQ_CONFIG.customGains],
 }
 
+const defaultSpatial = { ...DEFAULT_SPATIAL_CONFIG }
+
 afterEach(() => {
   for (const dir of dirs.splice(0))
     rmSync(dir, { recursive: true, force: true })
@@ -31,6 +34,7 @@ describe('settings store', () => {
       locale: 'pt-BR',
       lighting: null,
       eq: defaultEq,
+      spatial: defaultSpatial,
     })
   })
 
@@ -52,6 +56,12 @@ describe('settings store', () => {
       customGains: [1, 0, -2, 0, 0, 0, 0, 0, 0, 2],
     }
     store.setEq(eq)
+    store.setSpatial({
+      enabled: true,
+      roomType: 2,
+      headSizeCm: 25,
+      dataDir: '/data/hx3d',
+    })
     const reloaded = new SettingsStore(file)
     expect(reloaded.get()).toEqual({
       locale: 'en-US',
@@ -63,6 +73,12 @@ describe('settings store', () => {
         colours: ['#8000ff', '#00ffff', '#ff0080'],
       },
       eq,
+      spatial: {
+        enabled: true,
+        roomType: 2,
+        headSizeCm: 25,
+        dataDir: '/data/hx3d',
+      },
     })
   })
 
@@ -77,6 +93,7 @@ describe('settings store', () => {
       locale: 'pt-BR',
       lighting: null,
       eq: defaultEq,
+      spatial: defaultSpatial,
     })
   })
 
@@ -87,6 +104,7 @@ describe('settings store', () => {
       locale: 'pt-BR',
       lighting: null,
       eq: defaultEq,
+      spatial: defaultSpatial,
     })
     writeFileSync(
       file,
@@ -100,6 +118,7 @@ describe('settings store', () => {
           colours: ['#fff'],
         },
         eq: { enabled: 'yes' },
+        spatial: { enabled: 'yes', roomType: 7, headSizeCm: 99, dataDir: 3 },
       }),
       'utf8',
     )
@@ -107,6 +126,7 @@ describe('settings store', () => {
       locale: 'pt-BR',
       lighting: null,
       eq: defaultEq,
+      spatial: defaultSpatial,
     })
   })
 })

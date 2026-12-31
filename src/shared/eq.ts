@@ -252,11 +252,15 @@ export function eqChainCoefficients(
   config: EqConfig,
   slots = EQ_SLOTS,
   rate = EQ_SAMPLE_RATE,
+  suppressCorrection = false,
 ): Biquad[] {
   const chain: Biquad[] = Array.from({ length: slots }, () => ({
     ...IDENTITY_BIQUAD,
   }))
-  const filters = activeEqBands(config)
+  const effective = suppressCorrection
+    ? { ...config, correction: 'off' as const }
+    : config
+  const filters = activeEqBands(effective)
     .slice(0, slots - 1)
     .map(band => bellBiquad(band, rate))
   filters.forEach((filter, index) => {

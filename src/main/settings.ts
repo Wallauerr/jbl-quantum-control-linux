@@ -12,6 +12,13 @@ import {
   findEqProfile,
 } from '../shared/eq.ts'
 import {
+  DEFAULT_SPATIAL_CONFIG,
+  normalizeSpatialConfig,
+  SPATIAL_HEAD_MAX_CM,
+  SPATIAL_HEAD_MIN_CM,
+  type SpatialConfig,
+} from '../shared/spatial.ts'
+import {
   type AppSettingsView,
   LIGHTING_EFFECTS,
   type LightingConfig,
@@ -26,6 +33,17 @@ export const eqConfigSchema = z.object({
   customGains: z
     .array(z.number().min(EQ_MIN_GAIN).max(EQ_MAX_GAIN))
     .length(EQ_PROFILE_FREQS.length),
+})
+
+export const spatialConfigSchema = z.object({
+  enabled: z.boolean(),
+  roomType: z.union([z.literal(0), z.literal(1), z.literal(2)]),
+  headSizeCm: z
+    .number()
+    .int()
+    .min(SPATIAL_HEAD_MIN_CM)
+    .max(SPATIAL_HEAD_MAX_CM),
+  dataDir: z.string(),
 })
 
 export const lightingConfigSchema = z.object({
@@ -46,12 +64,14 @@ const settingsSchema = z.object({
     ...DEFAULT_EQ_CONFIG,
     customGains: [...DEFAULT_EQ_CONFIG.customGains],
   }),
+  spatial: spatialConfigSchema.default({ ...DEFAULT_SPATIAL_CONFIG }),
 })
 
 const DEFAULT_SETTINGS: AppSettingsView = {
   locale: 'pt-BR',
   lighting: null,
   eq: { ...DEFAULT_EQ_CONFIG, customGains: [...DEFAULT_EQ_CONFIG.customGains] },
+  spatial: { ...DEFAULT_SPATIAL_CONFIG },
 }
 
 function normalizeLighting(config: LightingConfig): LightingConfig {
@@ -93,6 +113,7 @@ export class SettingsStore {
         ...this.state.eq,
         customGains: [...this.state.eq.customGains],
       },
+      spatial: { ...this.state.spatial },
     }
   }
 
@@ -101,6 +122,14 @@ export class SettingsStore {
     this.state = {
       ...this.state,
       eq: normalized,
+    }
+    this.save()
+  }
+
+  setSpatial(config: SpatialConfig): void {
+    this.state = {
+      ...this.state,
+      spatial: normalizeSpatialConfig(config),
     }
     this.save()
   }
@@ -126,6 +155,7 @@ export class SettingsStore {
         locale: parsed.locale,
         lighting: parsed.lighting ? normalizeLighting(parsed.lighting) : null,
         eq: normalizeEq(parsed.eq),
+        spatial: normalizeSpatialConfig(parsed.spatial),
       }
     } catch {
       return {
@@ -134,6 +164,7 @@ export class SettingsStore {
           ...DEFAULT_SETTINGS.eq,
           customGains: [...DEFAULT_SETTINGS.eq.customGains],
         },
+        spatial: { ...DEFAULT_SETTINGS.spatial },
       }
     }
   }

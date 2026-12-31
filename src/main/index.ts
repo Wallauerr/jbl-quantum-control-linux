@@ -1,6 +1,7 @@
 import { join } from 'node:path'
 import { app, BrowserWindow, ipcMain } from 'electron'
 import { EqualizerService } from './audio/equalizer.ts'
+import { SpatialService } from './audio/spatial.ts'
 import { HeadsetService } from './hardware/service.ts'
 import { registerIpc } from './ipc.ts'
 import { SettingsStore } from './settings.ts'
@@ -14,6 +15,7 @@ if (userDataOverride) app.setPath('userData', userDataOverride)
 let mainWindow: BrowserWindow | null = null
 let service: HeadsetService | null = null
 let equalizer: EqualizerService | null = null
+let spatial: SpatialService | null = null
 let trayController: TrayController | null = null
 let quitting = false
 
@@ -122,10 +124,13 @@ if (!hasSingleInstanceLock) {
     service = headsetService
     const eqService = new EqualizerService(settings)
     equalizer = eqService
+    const spatialService = new SpatialService(settings)
+    spatial = spatialService
 
     registerIpc({
       service: headsetService,
       equalizer: eqService,
+      spatial: spatialService,
       settings,
       onLocaleChanged: () => trayController?.refreshLocale(),
     })
@@ -142,6 +147,15 @@ if (!hasSingleInstanceLock) {
       }
     })
 
+    spatialService.subscribe(snapshot => {
+      eqService.setCorrectionSuppressed(
+        snapshot.status === 'running' || snapshot.status === 'starting',
+      )
+      if (mainWindow && !mainWindow.isDestroyed()) {
+        mainWindow.webContents.send('spatial:state', snapshot)
+      }
+    })
+
     createWindow()
     trayController = createTray({
       service: headsetService,
@@ -155,12 +169,14 @@ if (!hasSingleInstanceLock) {
     })
     headsetService.start()
     eqService.start()
+    spatialService.start()
   })
 
   app.on('before-quit', () => {
     quitting = true
     service?.stop()
     equalizer?.stop()
+    spatial?.stop()
     trayController?.destroy()
   })
 }

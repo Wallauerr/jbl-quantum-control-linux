@@ -56,6 +56,8 @@ describe('PipeWire EQ filter config', () => {
     expect(parseTargetOutput(quantum610Graph)).toEqual({
       card: 'JBL Quantum610 Wireless',
       profile: 'iec958-stereo',
+      nodeId: 96,
+      nodeName: 'sink-96',
     })
     expect(
       parseTargetOutput([
@@ -76,6 +78,8 @@ describe('PipeWire EQ filter config', () => {
     expect(parseTargetOutput(graph)).toEqual({
       card: 'JBL Quantum610 Wireless',
       profile: 'stereo-game-output',
+      nodeId: 71,
+      nodeName: 'sink-71',
     })
   })
 
@@ -95,7 +99,12 @@ describe('PipeWire EQ filter config', () => {
     }))
     const config = buildFilterConfig(
       EQ_NODE_NAME,
-      { card: 'JBL Quantum610 Wireless', profile: 'iec958-stereo' },
+      {
+        card: 'JBL Quantum610 Wireless',
+        profile: 'iec958-stereo',
+        nodeId: 96,
+        nodeName: 'sink-96',
+      },
       chain,
     )
     expect(config.match(/label = bq_raw/g)).toHaveLength(EQ_SLOTS)

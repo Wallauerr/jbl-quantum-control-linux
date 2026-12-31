@@ -1,5 +1,6 @@
 import { contextBridge, ipcRenderer } from 'electron'
 import type { EqConfig, EqSnapshot } from '../shared/eq.ts'
+import type { SpatialConfig, SpatialSnapshot } from '../shared/spatial.ts'
 import type {
   AppSettingsView,
   DeviceSnapshot,
@@ -29,6 +30,25 @@ const api = {
     ipcRenderer.on('eq:state', listener)
     return () => {
       ipcRenderer.off('eq:state', listener)
+    }
+  },
+  getSpatialState: () =>
+    ipcRenderer.invoke('spatial:get-state') as Promise<SpatialSnapshot>,
+  updateSpatialConfig: (patch: Partial<SpatialConfig>) =>
+    ipcRenderer.invoke(
+      'spatial:update-config',
+      patch,
+    ) as Promise<SpatialSnapshot>,
+  chooseSpatialDataDir: () =>
+    ipcRenderer.invoke('spatial:choose-data-dir') as Promise<string | null>,
+  onSpatialState: (callback: (state: SpatialSnapshot) => void) => {
+    const listener = (
+      _event: Electron.IpcRendererEvent,
+      value: SpatialSnapshot,
+    ) => callback(value)
+    ipcRenderer.on('spatial:state', listener)
+    return () => {
+      ipcRenderer.off('spatial:state', listener)
     }
   },
   getSettings: () =>

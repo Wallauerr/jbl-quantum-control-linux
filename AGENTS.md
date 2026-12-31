@@ -22,10 +22,14 @@ As regras universais (idioma, commits, comentários, testes e skills) estão no 
 - `src/main/hardware/service.ts`: dono único do dispositivo; polling de 1 s, estado imutável (`DeviceSnapshot`) e fila para escritas.
 - `src/main/audio/filter-config.ts`: configuração do filtro-chain do PipeWire (24 biquads `bq_raw`, alvo smart no card/perfil do headset) e props enviadas via `pw-cli set-param`.
 - `src/main/audio/equalizer.ts`: dono do processo `pipewire -c`, atualização ao vivo de perfil/correção e recuperação de erro; não toca no sink padrão.
-- `src/main/settings.ts`: `settings.json` em `userData` (locale + última iluminação aplicada + EQ).
+- `src/main/audio/hx3d.ts`: parser dos bancos HX3DSystem*.bin, VBAP pelos triângulos do banco, ITD do HX3D (diâmetro da cabeça), montagem dos 16 filtros binaurais e WAV float32.
+- `src/main/audio/spatial-config.ts`: configuração do sink Quantum Spatial 7.1 (16 convolvers, passa-altas do LFE, tuning do Quantum 610 e leitura do sink padrão).
+- `src/main/audio/spatial.ts`: dono do processo de spatial, resolução da pasta de dados (HX3DSystem*.bin fornecidos pelo usuário), troca/restauração da saída padrão e retry quando o alvo some.
+- `src/main/settings.ts`: `settings.json` em `userData` (locale + última iluminação aplicada + EQ + Quantum Spatial).
 - `src/shared/eq.ts`: perfis de EQ, tuning JBL 610, matemática dos biquads e montagem da cadeia com headroom.
 - `src/main/tray.ts`: ícone SNI/AppIndicator e menu (status, luzes, presets, sidetone, abrir, sair).
-- `src/shared/`: tipos, registry de modelos (`models.ts`) e presets RGB (`presets.ts`), usados por main e renderer.
+- `src/shared/`: tipos, registry de modelos (`models.ts`), presets RGB (`presets.ts`) e configuração do Quantum Spatial (`spatial.ts`), usados por main e renderer.
+- Dados proprietários do QuantumENGINE (`HX3DSystem.bin`, `HX3DSystem_small.bin`, `HX3DSystem_big.bin`) nunca entram no repositório: o app lê de `~/.local/share/quantum-control/hx3d` ou da pasta escolhida pelo usuário.
 - `src/renderer/src/`: `app.tsx` (layout em duas colunas), componentes de painel e `lib/i18n.tsx`.
 
 ## Protocolo e segurança (Quantum 610, `0ecb:205c`)
@@ -39,4 +43,4 @@ As regras universais (idioma, commits, comentários, testes e skills) estão no 
 
 - `pnpm test` roda vitest (`tests/`), sem rede, sem hardware real e sem relógio real.
 - `pnpm check:ci` roda Biome + typecheck; antes de entregar rode também `pnpm test` e `pnpm build`.
-- Toda correção de bug vem com teste de regressão; parsers/encoders e o `HeadsetService` usam transporte falso. EQ é testado com matemática pura e fixtures de `pw-dump`.
+- Toda correção de bug vem com teste de regressão; parsers/encoders e o `HeadsetService` usam transporte falso. EQ e Quantum Spatial são testados com matemática pura, fixtures sintéticos de HX3D e fixtures de `pw-dump`/config.

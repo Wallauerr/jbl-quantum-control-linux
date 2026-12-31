@@ -11,6 +11,8 @@ export const EQ_NODE_NAME = 'quantumcontrol_eq'
 export interface EqTarget {
   card: string
   profile: string
+  nodeId: number
+  nodeName: string
 }
 
 interface PipeWireObject {
@@ -157,6 +159,7 @@ export function parseTargetOutput(
     id: number
     deviceId: number
     profile: string
+    nodeName: string
     hasGame: boolean
   }[] = []
   for (const object of list) {
@@ -171,11 +174,15 @@ export function parseTargetOutput(
     }
     if (!devices.has(props['device.id'])) continue
     const profile = props['device.profile.name']
-    if (typeof profile !== 'string') continue
+    const nodeName = props['node.name']
+    if (typeof profile !== 'string' || typeof nodeName !== 'string') {
+      continue
+    }
     sinks.push({
       id: object.id,
       deviceId: props['device.id'],
       profile,
+      nodeName,
       hasGame: profile.includes('game'),
     })
   }
@@ -187,7 +194,12 @@ export function parseTargetOutput(
   if (!sink) return null
   const device = devices.get(sink.deviceId)
   if (!device) return null
-  return { card: device.card, profile: sink.profile }
+  return {
+    card: device.card,
+    profile: sink.profile,
+    nodeId: sink.id,
+    nodeName: sink.nodeName,
+  }
 }
 
 function parseHexId(value: unknown): number | null {
