@@ -66,6 +66,13 @@ describe('EQ profiles and corrections', () => {
     expect(Math.abs(response[1] + 2)).toBeLessThan(0.2)
   })
 
+  it('can suppress the 610 correction when the spatial chain applies it', () => {
+    const on = config({ correction: 'jbl610' })
+    const flat = eqChainCoefficients(on, 24, RATE, true)
+    const off = eqChainCoefficients(config({ correction: 'off' }), 24, RATE)
+    expect(flat).toEqual(off)
+  })
+
   it('computes a flat response for Flat without correction', () => {
     const response = eqResponseDb(
       config({ correction: 'off' }),

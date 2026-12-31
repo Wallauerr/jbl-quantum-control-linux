@@ -78,6 +78,7 @@ export class EqualizerService {
   private watcher: NodeJS.Timeout | null = null
   private watcherBusy = false
   private stopped = false
+  private correctionSuppressed = false
   private retryAt = 0
   private readonly runtimeDir: string
   private readonly configPath: string
@@ -144,6 +145,14 @@ export class EqualizerService {
     })
   }
 
+  setCorrectionSuppressed(suppressed: boolean): void {
+    if (this.correctionSuppressed === suppressed) return
+    this.correctionSuppressed = suppressed
+    void this.enqueue(async () => {
+      await this.sync()
+    })
+  }
+
   private enqueue<T>(task: () => Promise<T>): Promise<T> {
     const run = this.queue.then(task, task)
     this.queue = run.then(
@@ -192,7 +201,12 @@ export class EqualizerService {
       if (!dump) throw new EqualizerError('pipewire-unavailable')
       const target = parseTargetOutput(dump)
       if (!target) throw new EqualizerError('target-missing')
-      const chain = eqChainCoefficients(config, EQ_SLOTS, EQ_SAMPLE_RATE)
+      const chain = eqChainCoefficients(
+        config,
+        EQ_SLOTS,
+        EQ_SAMPLE_RATE,
+        this.correctionSuppressed,
+      )
       const targetKey = `${target.card}|${target.profile}`
       if (
         this.child &&
